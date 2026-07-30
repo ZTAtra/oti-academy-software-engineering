@@ -1,6 +1,15 @@
-import { NextResponse } from "next/server";
+import {
+  auth,
+} from "@clerk/nextjs/server";
 
-import { prisma } from "@/lib/prisma";
+import {
+  NextResponse,
+} from "next/server";
+
+import {
+  prisma,
+} from "@/lib/prisma";
+
 import {
   readJsonObject,
   validateUpdateNote,
@@ -12,19 +21,49 @@ type RouteContext = {
   }>;
 };
 
+function unauthorizedResponse() {
+  return NextResponse.json(
+    {
+      message:
+        "Kamu harus login terlebih dahulu.",
+    },
+    {
+      status: 401,
+    },
+  );
+}
+
+async function findOwnedNote(
+  id: string,
+  userId: string,
+) {
+  return prisma.note.findFirst({
+    where: {
+      id,
+      userId,
+    },
+  });
+}
+
 export async function GET(
   _request: Request,
   { params }: RouteContext,
 ) {
   try {
+    const { userId } =
+      await auth();
+
+    if (!userId) {
+      return unauthorizedResponse();
+    }
+
     const { id } = await params;
 
     const note =
-      await prisma.note.findUnique({
-        where: {
-          id,
-        },
-      });
+      await findOwnedNote(
+        id,
+        userId,
+      );
 
     if (!note) {
       return NextResponse.json(
@@ -50,7 +89,7 @@ export async function GET(
     );
   } catch (error) {
     console.error(
-      "Gagal mengambil detail note:",
+      "Gagal mengambil note:",
       error,
     );
 
@@ -71,6 +110,13 @@ export async function PATCH(
   { params }: RouteContext,
 ) {
   try {
+    const { userId } =
+      await auth();
+
+    if (!userId) {
+      return unauthorizedResponse();
+    }
+
     const { id } = await params;
 
     const parsedBody =
@@ -79,7 +125,8 @@ export async function PATCH(
     if (!parsedBody.ok) {
       return NextResponse.json(
         {
-          message: parsedBody.message,
+          message:
+            parsedBody.message,
         },
         {
           status: 400,
@@ -105,11 +152,10 @@ export async function PATCH(
     }
 
     const existingNote =
-      await prisma.note.findUnique({
-        where: {
-          id,
-        },
-      });
+      await findOwnedNote(
+        id,
+        userId,
+      );
 
     if (!existingNote) {
       return NextResponse.json(
@@ -126,10 +172,11 @@ export async function PATCH(
     const updatedNote =
       await prisma.note.update({
         where: {
-          id,
+          id: existingNote.id,
         },
 
-        data: validatedInput.data,
+        data:
+          validatedInput.data,
       });
 
     return NextResponse.json(
@@ -165,14 +212,20 @@ export async function DELETE(
   { params }: RouteContext,
 ) {
   try {
+    const { userId } =
+      await auth();
+
+    if (!userId) {
+      return unauthorizedResponse();
+    }
+
     const { id } = await params;
 
     const existingNote =
-      await prisma.note.findUnique({
-        where: {
-          id,
-        },
-      });
+      await findOwnedNote(
+        id,
+        userId,
+      );
 
     if (!existingNote) {
       return NextResponse.json(
@@ -189,7 +242,7 @@ export async function DELETE(
     const deletedNote =
       await prisma.note.delete({
         where: {
-          id,
+          id: existingNote.id,
         },
       });
 
@@ -220,5 +273,4 @@ export async function DELETE(
     );
   }
 }
-
 

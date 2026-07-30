@@ -7,12 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Note{
-  id String @id @default(uuid())
-  title String
-  content String @default("")
-  userId String?
+model Note {
+  id        String   @id @default(uuid())
+  title     String
+  content   String   @default("")
+  userId    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-}
 
+  @@index([userId])
+}

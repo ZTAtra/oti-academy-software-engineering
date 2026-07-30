@@ -1,22 +1,56 @@
-import { NextResponse } from "next/server";
+import {
+  auth,
+} from "@clerk/nextjs/server";
 
-import { prisma } from "@/lib/prisma";
+import {
+  NextResponse,
+} from "next/server";
+
+import {
+  prisma,
+} from "@/lib/prisma";
+
 import {
   readJsonObject,
   validateCreateNote,
 } from "@/lib/note-validation";
 
+function unauthorizedResponse() {
+  return NextResponse.json(
+    {
+      message:
+        "Kamu harus login terlebih dahulu.",
+    },
+    {
+      status: 401,
+    },
+  );
+}
+
 export async function GET() {
   try {
-    const notes = await prisma.note.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const { userId } =
+      await auth();
+
+    if (!userId) {
+      return unauthorizedResponse();
+    }
+
+    const notes =
+      await prisma.note.findMany({
+        where: {
+          userId,
+        },
+
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
 
     return NextResponse.json(
       {
-        message: "Notes berhasil diambil.",
+        message:
+          "Notes berhasil diambil.",
         data: notes,
       },
       {
@@ -45,13 +79,21 @@ export async function POST(
   request: Request,
 ) {
   try {
+    const { userId } =
+      await auth();
+
+    if (!userId) {
+      return unauthorizedResponse();
+    }
+
     const parsedBody =
       await readJsonObject(request);
 
     if (!parsedBody.ok) {
       return NextResponse.json(
         {
-          message: parsedBody.message,
+          message:
+            parsedBody.message,
         },
         {
           status: 400,
@@ -60,12 +102,15 @@ export async function POST(
     }
 
     const validatedInput =
-      validateCreateNote(parsedBody.data);
+      validateCreateNote(
+        parsedBody.data,
+      );
 
     if (!validatedInput.ok) {
       return NextResponse.json(
         {
-          message: validatedInput.message,
+          message:
+            validatedInput.message,
         },
         {
           status: 400,
@@ -81,12 +126,15 @@ export async function POST(
 
           content:
             validatedInput.data.content,
+
+          userId,
         },
       });
 
     return NextResponse.json(
       {
-        message: "Note berhasil dibuat.",
+        message:
+          "Note berhasil dibuat.",
         data: newNote,
       },
       {

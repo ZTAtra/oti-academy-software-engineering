@@ -1,23 +1,40 @@
+import {
+  ClerkProvider,
+} from "@clerk/nextjs";
+
 import type  { Metadata } from "next";
-import "./globals.css";
+import type { ReactNode } from "react";
+
 import { Navbar } from "@/components/Navbar";
 
+import "./globals.css";
+
 export const metadata: Metadata = {
-  title: "OTI Dashboard",
+  title: {
+    default: "OTI Dashboard",
+    template: "%s | OTI Dashboard",
+  },
+  
   description: "Personal Productivity Dashboard",
+
 };
+
+type RootLayoutProps = Readonly<{
+  children: ReactNode;
+}>;
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: RootLayoutProps) {
   return (
-    <html lang="id">
-      <body>
-        <Navbar />
-        {children}
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="id">
+        <body>
+          <Navbar />
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
+
