@@ -1,8 +1,11 @@
 'use client'
 
+
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
+
 import Link from "next/link";
+
 
 const navigation = [
   {
@@ -17,7 +20,12 @@ const navigation = [
     href: "/notes",
     label: "Notes",
   },
+  {
+    href: "/to-do-list",
+    label: "To-Do List",
+  },
 ];
+
 
 export function Navbar() {
   return (
@@ -29,6 +37,7 @@ export function Navbar() {
         >
           OTI Dashboard
         </Link>
+
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex flex-wrap gap-4 text-sm font-medium text-slate-600">
@@ -43,6 +52,7 @@ export function Navbar() {
             ))}
           </div>
 
+
           <Show when="signed-out">
             <SignInButton>
               <button
@@ -52,6 +62,7 @@ export function Navbar() {
                 Sign In
               </button>
             </SignInButton>
+
 
             <SignUpButton>
               <button
@@ -63,6 +74,7 @@ export function Navbar() {
             </SignUpButton>
           </Show>
 
+
           <Show when="signed-in">
             <UserButton />
           </Show>
@@ -71,5 +83,8 @@ export function Navbar() {
     </nav>
   );
 }
+
+
+
 
 
