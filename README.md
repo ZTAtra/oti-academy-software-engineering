@@ -70,7 +70,7 @@ https://otiproductivitydashboard.vercel.app/
 
 ## Screenshots
 
-![Screeshot Websitenya](https://imgur.com/a/mtFFCNy)
+![Screeshot Websitenya](Foto.png)
 
 ## Author
 
