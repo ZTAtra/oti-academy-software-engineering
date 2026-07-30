@@ -74,6 +74,7 @@ https://otiproductivitydashboard.vercel.app/
 
 ## Author
 
-Nama:
-Asal sekolah:
+Nama: Muhammad Dimas Febrian
+
+Asal sekolah: Universitas Gadjah Mada
 
