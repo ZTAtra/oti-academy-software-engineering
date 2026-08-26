@@ -48,21 +48,7 @@ aktivitas produktivitas dalam satu dashboard.
 5. Jalankan npx prisma generate.
 6. Jalankan npm run dev.
 
-## Environment Variables
 
-DATABASE_URL
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-CLERK_SECRET_KEY
-
-Jangan menulis nilai secret pada README.
-
-## Routes
-
-/
- /dashboard
- /notes
- /api/notes
- /api/notes/:id
 
 ## Deployment
 
@@ -72,9 +58,5 @@ https://otiproductivitydashboard.vercel.app/
 
 ![Screeshot Websitenya](Foto.png)
 
-## Author
 
-Nama: Muhammad Dimas Febrian
-
-Asal sekolah: Universitas Gadjah Mada
 
